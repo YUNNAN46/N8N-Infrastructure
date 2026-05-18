@@ -1,0 +1,65 @@
+version: "3.8"
+services:
+  n8n:
+    image: n8nio/n8n:2.17.3
+    container_name: n8n_n8n_prod
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=yunnanbot.my.id
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+      - WEBHOOK_URL=https://yunnanbot.my.id/
+      - VUE_APP_URL_BASE_API=https://yunnanbot.my.id
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD}
+      - GENERIC_TIMEZONE=Asia/Jakarta
+      - TZ=Asia/Jakarta
+      - N8N_CODE_EXECUTION_MODE=power
+      - N8N_RUNNERS_MODE=internal
+      - N8N_RUNNER_SERVER_AUTH_TOKEN=${N8N_RUNNER_SERVER_AUTH_TOKEN}
+      - EXECUTIONS_TIMEOUT=3600
+      - EXECUTIONS_DATA_PRUNE=true
+      - EXECUTIONS_DATA_MAX_AGE=168
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+      - N8N_USER_FOLDER=/home/node/.n8n
+      - DB_TYPE=sqlite
+      - DB_SQLITE_DATABASE=/home/node/.n8n/database.sqlite
+      - NODE_FUNCTION_ALLOW_BUILTIN=child_process,fs,path,os
+      - NODE_FUNCTION_ALLOW_EXTERNAL=*
+      - STOCKBIT_API_KEY=${STOCKBIT_API_KEY}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - N8N_POWERED_BY_TEXT=StokIQ # Menghapus watermark "Powered by n8n"
+    volumes:
+      - ${N8N_USER_FOLDER_HOST}:/home/node/.n8n
+      # Folder Pertukaran Data (Shared Volume)
+      - /home/YUNNAN46/service_valuasi/data_exchange:/home/node/shared_data
+
+  service_valuasi:
+    image: python:3.10-slim
+    container_name: service_valuasi
+    restart: always
+    stdin_open: true
+    tty: true
+    ports:
+      - "5001:5001"
+    command: bash /app/start.sh
+    environment:
+      - STOCKBIT_API_KEY=${STOCKBIT_API_KEY}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - STOCKBOT_TOKEN=${STOCKBOT_TOKEN}
+    volumes:
+      - /home/YUNNAN46/service_valuasi:/app
+      - ${SERVICE_VALUASI_HOST}:/scripts
+      # Hubungkan ke folder yang sama agar Python bisa baca file dari n8n
+      - /home/YUNNAN46/service_valuasi/data_exchange:/app/shared_data
+    working_dir: /app
+    networks:
+    - default
+
+networks:
+  default:
+    name: n8n_default
+    external: true
