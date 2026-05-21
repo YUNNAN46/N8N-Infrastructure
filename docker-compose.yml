@@ -29,8 +29,6 @@ services:
       - DB_SQLITE_DATABASE=/home/node/.n8n/database.sqlite
       - NODE_FUNCTION_ALLOW_BUILTIN=child_process,fs,path,os
       - NODE_FUNCTION_ALLOW_EXTERNAL=*
-      - STOCKBIT_API_KEY=${STOCKBIT_API_KEY}
-      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
       - N8N_POWERED_BY_TEXT=StokIQ # Menghapus watermark "Powered by n8n"
     volumes:
       - ${N8N_USER_FOLDER_HOST}:/home/node/.n8n
@@ -47,8 +45,6 @@ services:
       - "5001:5001"
     command: bash /app/start.sh
     environment:
-      - STOCKBIT_API_KEY=${STOCKBIT_API_KEY}
-      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
       - STOCKBOT_TOKEN=${STOCKBOT_TOKEN}
     volumes:
       - /home/YUNNAN46/service_valuasi:/app
